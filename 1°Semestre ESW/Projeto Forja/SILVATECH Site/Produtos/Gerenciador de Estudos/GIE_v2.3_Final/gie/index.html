@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SILTECH - Gerenciador de Estudos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== OVERLAY MOBILE ===== -->
+  <div id="overlay" class="overlay" onclick="fecharSidebar()"></div>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">&#9881;</span>
+        <span class="logo-text" id="user-greeting">GIE</span>
+      </div>
+      <button class="btn-close-sidebar" onclick="fecharSidebar()" title="Fechar menu">&#10005;</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-page="dashboard" onclick="navegarPara('dashboard')">
+        <span class="nav-icon">&#9632;</span>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-page="disciplinas" onclick="navegarPara('disciplinas')">
+        <span class="nav-icon">&#128218;</span>
+        <span>Disciplinas</span>
+      </button>
+      <button class="nav-item" data-page="cronometro" onclick="navegarPara('cronometro')">
+        <span class="nav-icon">&#9201;</span>
+        <span>Cronômetro</span>
+      </button>
+      <button class="nav-item" data-page="historico" onclick="navegarPara('historico')">
+        <span class="nav-icon">&#128203;</span>
+        <span>Histórico</span>
+      </button>
+      <button class="nav-item" data-page="estatisticas" onclick="navegarPara('estatisticas')">
+        <span class="nav-icon">&#128200;</span>
+        <span>Estatísticas</span>
+      </button>
+      <button class="nav-item" data-page="pomodoro" onclick="navegarPara('pomodoro')">
+        <span class="nav-icon">&#9200;</span>
+        <span>Pomodoro</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-theme" onclick="alternarTema()" title="Alternar tema">
+        <span id="theme-icon">&#9790;</span>
+        <span id="theme-label">Modo Claro</span>
+      </button>
+      <div class="sidebar-backup-buttons">
+        <button class="btn btn-sm btn-ghost" onclick="exportarDados()" title="Exportar dados">💾 Exportar</button>
+        <button class="btn btn-sm btn-ghost" onclick="confirmarImportacao()" title="Importar dados">💽 Importar</button>
+        <input type="file" id="input-import-json" class="input-file" accept=".json" onchange="importarDados()" style="display:none;" />
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="btn-hamburger" onclick="abrirSidebar()" title="Abrir menu">
+        <span></span><span></span><span></span>
+      </button>
+      <h1 id="page-title" class="page-title">Dashboard</h1>
+      <div class="topbar-actions">
+        <span id="current-time" class="current-time font-mono"></span>
+      </div>
+    </header>
+
+    <!-- ===== PAGE: DASHBOARD ===== -->
+    <section id="page-dashboard" class="page active">
+      <div class="page-content">
+        <!-- Stats Cards -->
+        <div id="dashboard-stats" class="stats-grid"></div>
+        <!-- Disciplinas Grid -->
+        <div class="section-header">
+          <h2 class="section-title">Minhas Disciplinas</h2>
+          <button class="btn btn-primary" onclick="navegarPara('disciplinas')">+ Nova Disciplina</button>
+        </div>
+        <div id="dashboard-disciplinas" class="disciplinas-grid"></div>
+        <!-- Sessões Recentes -->
+        <div class="section-header mt-lg">
+          <h2 class="section-title">Sessões Recentes</h2>
+        </div>
+        <div id="dashboard-sessoes" class="sessoes-list"></div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: DISCIPLINAS ===== -->
+    <section id="page-disciplinas" class="page">
+      <div class="page-content">
+        <div class="section-header">
+          <h2 class="section-title">Disciplinas</h2>
+          <button class="btn btn-primary" onclick="abrirModalDisciplina()">+ Nova Disciplina</button>
+        </div>
+        <div id="lista-disciplinas" class="disciplinas-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: CRONÔMETRO ===== -->
+    <section id="page-cronometro" class="page">
+      <div class="page-content">
+        <div class="cronometro-container">
+          <div class="card cronometro-card">
+            <h2 class="section-title mb-md">Cronômetro de Estudos</h2>
+
+            <div class="select-wrapper mb-md">
+              <label class="label">Disciplina</label>
+              <select id="select-disciplina-timer" class="select">
+                <option value="">— Selecione uma disciplina —</option>
+              </select>
+            </div>
+
+            <div class="timer-display font-mono" id="timer-display">00:00:00</div>
+
+            <div class="timer-controls">
+              <button class="btn btn-success" id="btn-iniciar" onclick="iniciarTimer()">&#9654; Iniciar</button>
+              <button class="btn btn-warning" id="btn-pausar" onclick="pausarTimer()" disabled>&#9646;&#9646; Pausar</button>
+              <button class="btn btn-danger" id="btn-encerrar" onclick="encerrarTimer()" disabled>&#9632; Encerrar</button>
+            </div>
+
+            <div id="timer-status" class="timer-status"></div>
+          </div>
+
+          <div class="card" id="card-metas-timer">
+            <h3 class="section-title mb-md">Metas da Sessão</h3>
+            <div id="metas-timer-lista"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: HISTÓRICO ===== -->
+    <section id="page-historico" class="page">
+      <div class="page-content">
+        <div class="section-header">
+          <h2 class="section-title">Histórico de Sessões</h2>
+          <button class="btn btn-danger-outline" onclick="confirmarLimparHistorico()">&#128465; Limpar Histórico</button>
+        </div>
+        <div id="historico-filtros" class="historico-filtros">
+          <select id="filtro-disciplina-hist" class="select select-sm" onchange="renderizarHistorico()">
+            <option value="">Todas as disciplinas</option>
+          </select>
+        </div>
+        <div id="lista-historico"></div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: ESTATÍSTICAS ===== -->
+    <section id="page-estatisticas" class="page">
+      <div class="page-content">
+        <h2 class="section-title mb-lg">Estatísticas de Estudo</h2>
+        <div class="stats-charts-grid">
+          <div class="card chart-card">
+            <h3 class="chart-title">Distribuição por Disciplina</h3>
+            <div class="chart-wrapper">
+              <canvas id="chart-pizza"></canvas>
+            </div>
+          </div>
+          <div class="card chart-card">
+            <h3 class="chart-title">Horas por Disciplina</h3>
+            <div class="chart-wrapper">
+              <canvas id="chart-barras"></canvas>
+            </div>
+          </div>
+          <div class="card chart-card chart-full">
+            <h3 class="chart-title">Evolução Semanal (últimos 7 dias)</h3>
+            <div class="chart-wrapper chart-wrapper-wide">
+              <canvas id="chart-linha"></canvas>
+            </div>
+          </div>
+        </div>
+        <div id="stats-resumo" class="stats-resumo mt-lg"></div>
+      </div>
+    </section>
+
+
+    <!-- ===== PAGE: POMODORO ===== -->
+    <section id="page-pomodoro" class="page">
+      <div class="page-content">
+        <div class="pomodoro-container">
+          <div class="card pomodoro-card">
+            <h2 class="section-title mb-md">Técnica Pomodoro</h2>
+            
+            <div class="select-wrapper mb-md">
+              <label class="label">Disciplina</label>
+              <select id="select-disciplina-pomodoro" class="select">
+                <option value="">— Selecione uma disciplina —</option>
+              </select>
+            </div>
+
+            <div class="pomodoro-config mb-md">
+              <div class="config-item">
+                <label class="label">Foco (minutos)</label>
+                <input type="number" id="input-pomodoro-foco" class="input" value="25" min="1" max="60" />
+              </div>
+              <div class="config-item">
+                <label class="label">Pausa (minutos)</label>
+                <input type="number" id="input-pomodoro-pausa" class="input" value="5" min="1" max="30" />
+              </div>
+            </div>
+
+            <div class="timer-display font-mono" id="pomodoro-display">25:00</div>
+            <div class="pomodoro-status font-mono" id="pomodoro-status">Pronto para começar</div>
+
+            <div class="timer-controls">
+              <button class="btn btn-success" id="btn-pomodoro-iniciar" onclick="iniciarPomodoro()">▶ Iniciar</button>
+              <button class="btn btn-warning" id="btn-pomodoro-pausar" onclick="pausarPomodoro()" disabled>⏸ Pausar</button>
+              <button class="btn btn-danger" id="btn-pomodoro-parar" onclick="pararPomodoro()" disabled>■ Parar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== MODAL: PERFIL (PRIMEIRO ACESSO) ===== -->
+  <div id="modal-perfil" class="modal-overlay">
+    <div class="modal glass">
+      <div class="modal-header">
+        <h3 class="modal-title">Bem-vindo ao GIE</h3>
+      </div>
+      <div class="modal-body">
+        <p class="mb-md">Para começar, como gostaria de ser chamado?</p>
+        <div class="form-group">
+          <label class="label">Seu Nome</label>
+          <input type="text" id="input-nome-usuario" class="input" placeholder="Digite seu nome..." maxlength="30" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary btn-full" onclick="salvarPerfil()">Começar a Estudar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: DISCIPLINA ===== -->
+  <div id="modal-disciplina" class="modal-overlay" onclick="fecharModalSeClicouFora(event, 'modal-disciplina')">
+    <div class="modal glass">
+      <div class="modal-header">
+        <h3 id="modal-disciplina-titulo" class="modal-title">Nova Disciplina</h3>
+        <button class="btn-modal-close" onclick="fecharModal('modal-disciplina')">&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-disciplina-id" />
+        <div class="form-group">
+          <label class="label">Nome da Disciplina *</label>
+          <input type="text" id="input-nome-disciplina" class="input" placeholder="Ex: Cálculo I" maxlength="60" />
+        </div>
+        <div class="form-group">
+          <label class="label">Meta de Horas (por semana)</label>
+          <input type="number" id="input-meta-horas" class="input" placeholder="Ex: 10" min="0" max="168" />
+        </div>
+        <div class="form-group">
+          <label class="label">Cor de Identificação</label>
+          <div class="color-picker-wrapper">
+            <input type="color" id="input-cor-disciplina" class="input-color" value="#6366f1" />
+            <span class="color-value font-mono" id="color-value-display">#6366f1</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="fecharModal('modal-disciplina')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarDisciplina()">Salvar Disciplina</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: META ===== -->
+  <div id="modal-meta" class="modal-overlay" onclick="fecharModalSeClicouFora(event, 'modal-meta')">
+    <div class="modal glass">
+      <div class="modal-header">
+        <h3 class="modal-title">Nova Meta</h3>
+        <button class="btn-modal-close" onclick="fecharModal('modal-meta')">&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-meta-disciplina-id" />
+        <div class="form-group">
+          <label class="label">Descrição da Meta *</label>
+          <input type="text" id="input-desc-meta" class="input" placeholder="Ex: Resolver lista de exercícios" maxlength="100" />
+        </div>
+        <div class="form-group">
+          <label class="label">Prazo (opcional)</label>
+          <input type="date" id="input-prazo-meta" class="input" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="fecharModal('modal-meta')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarMeta()">Salvar Meta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: DETALHE DISCIPLINA ===== -->
+  <div id="modal-detalhe" class="modal-overlay" onclick="fecharModalSeClicouFora(event, 'modal-detalhe')">
+    <div class="modal modal-lg glass">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div id="detalhe-cor-tag" class="color-tag"></div>
+          <h3 id="detalhe-nome" class="modal-title">Detalhes da Disciplina</h3>
+        </div>
+        <button class="btn-modal-close" onclick="fecharModal('modal-detalhe')">&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <div class="detalhe-grid">
+          <div class="detalhe-main">
+            <div class="section-header">
+              <h4 class="section-subtitle">Metas e Tarefas</h4>
+              <button class="btn btn-sm btn-primary" id="btn-add-meta-detalhe">+ Meta</button>
+            </div>
+            <div id="detalhe-metas-lista" class="metas-list-detalhe"></div>
+          </div>
+          <div class="detalhe-side">
+            <div class="card-mini">
+              <span class="label">Progresso Semanal</span>
+              <div id="detalhe-progresso-container" class="mt-sm"></div>
+            </div>
+            <div class="card-mini mt-md">
+              <span class="label">Total Estudado</span>
+              <div id="detalhe-tempo-total" class="font-mono text-lg font-bold mt-xs">0h 0m</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger-outline" id="btn-excluir-disciplina">Excluir Disciplina</button>
+        <button class="btn btn-ghost" id="btn-editar-disciplina">Editar</button>
+        <button class="btn btn-primary" onclick="fecharModal('modal-detalhe')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ===== CONFIRM MODAL ===== -->
+  <div id="modal-confirm" class="modal-overlay modal-confirm">
+    <div class="modal glass modal-sm">
+      <div class="modal-body text-center">
+        <div class="confirm-icon">?</div>
+        <p id="confirm-message" class="confirm-message">Tem certeza que deseja realizar esta ação?</p>
+      </div>
+      <div class="modal-footer justify-center">
+        <button class="btn btn-ghost" onclick="fecharConfirm(false)">Cancelar</button>
+        <button class="btn btn-danger" onclick="fecharConfirm(true)">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

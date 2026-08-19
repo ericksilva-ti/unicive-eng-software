@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Estudos | Siltech</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reutilizando sua base Dark/Cyan */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #00f2ff;
+            --bg-dark: #0f1113;
+            --card-bg: #1a1d21;
+            --text-main: #e0e0e0;
+            --border: #2d333b;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* GRID PRINCIPAL (Igual ao do Silent Hill na imagem) */
+        .product-header {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        /* ÁREA DE MÍDIA (Esquerda) */
+        .media-showcase {
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .main-img {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            display: block;
+        }
+
+        .thumbnails {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            padding: 15px;
+            background: #121418;
+        }
+
+        .thumb {
+            width: 100%;
+            border-radius: 4px;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .thumb:hover,
+        .thumb.active {
+            opacity: 1;
+            border-color: var(--primary);
+        }
+
+        /* ÁREA DE COMPRA (Direita) */
+        .buy-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            position: sticky;
+            top: 100px;
+        }
+
+        .product-mini-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary);
+            display: inline-block;
+        }
+
+        .tag-edition {
+            background: #2d333b;
+            padding: 5px 40px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .price-container {
+            background: #121418;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #ff4d4d;
+        }
+
+        .discount-badge {
+            background: #ff4d4d;
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 900;
+            margin-right: 10px;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .current-price {
+            display: block;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 5px;
+        }
+
+        .btn-buy {
+            width: 100%;
+            background: #00ff40;
+            color: #000;
+            padding: 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+
+        .btn-buy:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(0, 255, 64, 0.4);
+        }
+
+        /* DESCRIÇÕES (Baixo) */
+        .details-section {
+            margin-top: 60px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 50px;
+        }
+
+        .info-box h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .info-box p {
+            margin-bottom: 20px;
+            color: var(--text-dim);
+            line-height: 1.8;
+        }
+
+        .features-list {
+            list-style: none;
+        }
+
+        .features-list li {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .features-list li i {
+            color: var(--primary);
+        }
+
+        @media (max-width: 900px) {
+
+            .product-header,
+            .details-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+        <a href="index.html" style="color: var(--text-dim); text-decoration: none; font-size: 0.9rem;"><i
+                class="fas fa-arrow-left"></i> Voltar para a Loja</a>
+
+        <div class="product-header">
+            <div class="media-showcase">
+                <img src="https://via.placeholder.com/800x450/1a1d21/00f2ff?text=Print+do+Gerenciador+1"
+                    class="main-img" id="mainImg">
+                <div class="thumbnails">
+                    <img src="https://via.placeholder.com/150x84" class="thumb active" onclick="changeImg(this.src)">
+                    <img src="https://via.placeholder.com/150x84/000" class="thumb" onclick="changeImg(this.src)">
+                    <img src="https://via.placeholder.com/150x84/222" class="thumb" onclick="changeImg(this.src)">
+                </div>
+            </div>
+
+            <div class="buy-card">
+                <div class="product-mini-logo">GERENCIADOR DE ESTUDOS</div>
+                <br>
+                <span class="tag-edition">Protótipo Acadêmico (Beta)</span>
+
+                <p style="font-size: 0.85rem; color: var(--text-dim);">Entrega imediata via link de acesso personalizado
+                    após confirmação.</p>
+
+                <div class="price-container">
+                    <span class="discount-badge">-34%</span>
+                    <span class="old-price">R$15,00</span>
+                    <span class="current-price">R$9,90</span>
+                </div>
+                <a href="https://wa.me/5544988072611?text=Ol%C3%A1!%20Quero%20adquirir%20o%20Gerenciador%20de%20Estudos.%20Como%20fa%C3%A7o%20o%20pagamento%3F"
+                    class="btn-buy" style="margin-bottom: 20px;">
+                    <i class="fas fa-shopping-cart"></i> ADQUIRIR AGORA
+                </a>
+
+                <div style="text-align: center;">
+                    <p style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 10px;">Ou prefere uma abordagem
+                        personalizada?</p>
+
+                    <a href="https://wa.me/5544988072611?text=Ol%C3%A1%2C%20Erick!%20Gostei%20muito%20dos%20detalhes%20do%20Gerenciador.%20Como%20garanto%20meu%20acesso%3F"
+                        style="color: var(--primary); text-decoration: none; font-size: 0.8rem; margin-right: 15px;">
+                        <i class="fas fa-magic"></i> Elogiar & Comprar
+                    </a>
+
+                    <a href="https://wa.me/5544988072611?text=Oi!%20Quero%20apoiar%20o%20projeto%20da%20Siltech%20e%20testar%20a%20vers%C3%A3o%20Beta%20do%20Gerenciador!"
+                        style="color: var(--primary); text-decoration: none; font-size: 0.8rem;">
+                        <i class="fas fa-heart"></i> Apoiar o Beta
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="details-section">
+            <div class="info-box">
+                <h2>O que é o projeto?</h2>
+                <p>O Gerenciador Inteligente de Estudos foi desenvolvido para resolver o caos da vida universitária. Ele
+                    não é apenas uma planilha, é um ecossistema focado em performance acadêmica.</p>
+
+                <h2>Como funciona?</h2>
+                <p>Basta inserir suas matérias e prazos. O sistema organiza automaticamente suas prioridades usando
+                    algoritmos de urgência, garantindo que você foque no que realmente importa antes do prazo final.</p>
+            </div>
+
+            <div class="info-box">
+                <h2>Diferenciais</h2>
+                <ul class="features-list">
+                    <li><i class="fas fa-check-circle"></i> Interface Dark Mode nativa</li>
+                    <li><i class="fas fa-check-circle"></i> Cálculo automático de médias</li>
+                    <li><i class="fas fa-check-circle"></i> Sistema de cronograma intuitivo</li>
+                    <li><i class="fas fa-check-circle"></i> Sem necessidade de instalação pesada</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function changeImg(src) {
+            document.getElementById('mainImg').src = src;
+        }
+    </script>
+</body>
+
+</html>

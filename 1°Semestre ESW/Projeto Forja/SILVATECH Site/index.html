@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siltech | Automações e Inteligência</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS BASE */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        :root {
+            --primary: #00f2ff;    
+            --bg-dark: #0f1113;    
+            --card-bg: #1a1d21;    
+            --text-main: #e0e0e0;  
+            --text-dim: #94a3b8;   
+            --border: #2d333b;
+        }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* HEADER & NAV */
+        header { 
+            background: rgba(15, 17, 19, 0.95); padding: 15px 0; 
+            border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; backdrop-filter: blur(10px);
+        }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.8rem; font-weight: 800; letter-spacing: 3px; color: #fff; text-decoration: none; }
+        .logo span { color: var(--primary); text-shadow: 0 0 15px rgba(0, 242, 255, 0.3); }
+
+        .nav-links { display: flex; list-style: none; gap: 25px; }
+        .nav-links a { 
+            color: var(--text-main); text-decoration: none; font-size: 0.9rem; font-weight: 500; 
+            transition: 0.3s; position: relative;
+        }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a::after {
+            content: ''; position: absolute; width: 0; height: 2px; bottom: -5px; left: 0;
+            background: var(--primary); transition: 0.3s;
+        }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* HERO */
+        .hero { padding: 100px 0 60px; text-align: center; background: radial-gradient(circle at center, #1a2d2f 0%, var(--bg-dark) 70%); }
+        .hero h1 { font-size: 2.8rem; color: #fff; margin-bottom: 15px; text-transform: uppercase; max-width: 800px; margin-left: auto; margin-right: auto; line-height: 1.2; }
+        .hero p { color: var(--primary); font-weight: 600; font-size: 1rem; letter-spacing: 2px; }
+
+        /* SEÇÃO SOBRE NÓS */
+        .about-section { padding: 80px 0; border-bottom: 1px solid var(--border); background: #121418; }
+        .about-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 50px; align-items: center; }
+        .about-text h2 { color: #fff; font-size: 2.2rem; margin-bottom: 25px; border-left: 4px solid var(--primary); padding-left: 15px; }
+        .about-text p { color: var(--text-dim); margin-bottom: 20px; font-size: 1.05rem; }
+        
+        .values-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .value-item { background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border); }
+        .value-item i { color: var(--primary); margin-bottom: 12px; font-size: 1.5rem; }
+        .value-item h4 { color: #fff; margin-bottom: 8px; }
+        .value-item p { font-size: 0.85rem; color: var(--text-dim); margin: 0; }
+
+        /* PRODUTOS */
+        .section-title { text-align: center; padding: 80px 0 30px; }
+        .section-title h2 { font-size: 2.5rem; color: #fff; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; padding-bottom: 80px; }
+        
+        .card { 
+            background: var(--card-bg); border-radius: 16px; padding: 25px; 
+            display: flex; flex-direction: column; transition: 0.3s; 
+            border: 1px solid var(--border); position: relative;
+        }
+        .card:hover { transform: translateY(-8px); border-color: var(--primary); box-shadow: 0 10px 30px rgba(0, 242, 255, 0.1); }
+        .card h3 { color: #fff; margin-bottom: 12px; }
+        .card p { font-size: 0.95rem; color: var(--text-dim); margin-bottom: 25px; flex-grow: 1; }
+        
+        .price-box { margin-bottom: 20px; display: flex; align-items: baseline; gap: 8px; }
+        .price { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+        .old-price { font-size: 0.95rem; color: #ff4d4d; text-decoration: line-through; opacity: 0.7; }
+
+        .btn { 
+            display: block; text-align: center; background: transparent; 
+            color: var(--primary); padding: 12px; text-decoration: none; 
+            border-radius: 8px; font-weight: 700; border: 1px solid var(--primary); transition: 0.3s;
+        }
+        .btn:hover { background: var(--primary); color: var(--bg-dark); box-shadow: 0 0 15px var(--primary); }
+
+        .highlight { border: 1px solid var(--primary); background: linear-gradient(145deg, #1a1d21, #1e2a2b); }
+        .badge { position: absolute; top: -12px; right: 20px; background: var(--primary); color: var(--bg-dark); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; }
+
+        /* FOOTER */
+        .main-footer { background: #08090a; padding: 80px 0 40px; border-top: 1px solid var(--border); }
+        .footer-grid { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 40px; }
+        .footer-block h3 { color: var(--primary); margin-bottom: 25px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; }
+        
+        .contact-name { font-weight: bold; font-size: 1.2rem; color: #fff; display: block; margin-bottom: 5px;}
+        .btn-round-sm { width: 45px; height: 45px; background: var(--card-bg); display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--primary); text-decoration: none; border: 1px solid var(--border); transition: 0.3s; }
+        .btn-round-sm:hover { border-color: var(--primary); box-shadow: 0 0 15px var(--primary); transform: scale(1.1); }
+        
+        .footer-block.center { text-align: center; border-left: 1px solid #222; border-right: 1px solid #222; padding: 0 20px; }
+        .btn-follow { display: inline-block; margin-top: 15px; padding: 10px 25px; background: var(--primary); color: var(--bg-dark); text-decoration: none; border-radius: 30px; font-weight: bold; transition: 0.3s; }
+        .btn-follow:hover { box-shadow: 0 0 20px var(--primary); opacity: 0.9; }
+
+        /* EQUIPE DESIGN */
+        .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; }
+        .member { background: var(--card-bg); padding: 12px 8px; border-radius: 12px; text-align: center; border: 1px solid var(--border); transition: 0.3s; }
+        .member:hover { border-color: var(--primary); transform: translateY(-3px); }
+        .member span { display: block; font-size: 0.8rem; color: #fff; margin-bottom: 8px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .m-links { display: flex; justify-content: center; gap: 8px; }
+        .m-links a { color: var(--text-dim); font-size: 0.9rem; transition: 0.2s; }
+        .m-links a:hover { color: var(--primary); }
+
+        @media (max-width: 900px) {
+            .nav-links { display: none; } /* Simplicidade mobile */
+            .about-grid { grid-template-columns: 1fr; text-align: center; }
+            .about-text h2 { border-left: none; border-bottom: 4px solid var(--primary); display: inline-block; padding-bottom: 10px; }
+            .footer-grid { grid-template-columns: 1fr; text-align: center; }
+            .footer-block.center { border: none; padding: 40px 0; }
+        }
+        /* Estilo para itens em desenvolvimento (Sóbrio) */
+        .card.maintenance {
+            opacity: 0.7; /* Fica levemente transparente */
+            border-style: dashed; /* Borda tracejada indica "projeto" */
+        }
+        
+        .card.maintenance:hover {
+            opacity: 1; /* Volta ao normal no hover */
+            border-style: solid;
+        }
+
+        .btn-wait {
+            display: block;
+            text-align: center;
+            background: rgba(45, 51, 59, 0.5); 
+            color: var(--text-dim);
+            padding: 12px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+            cursor: wait;
+        }
+
+        .btn-wait:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        /* Badge de Manutenção/Finalização */
+        .badge-wait { 
+            position: absolute; 
+            top: -12px; 
+            right: 20px; 
+            background: #ff4d4d; /* Vermelho vibrante */
+            color: #fff; 
+            padding: 4px 12px; 
+            border-radius: 20px; 
+            font-size: 0.75rem; 
+            font-weight: 800;
+            box-shadow: 0 0 10px rgba(255, 77, 77, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container nav-content">
+            <a href="#" class="logo">SIL<span>TECH</span></a>
+            <ul class="nav-links">
+                <li><a href="#">Começo</a></li>
+                <li><a href="#sobre">Quem Somos</a></li>
+                <li><a href="#produtos">Produtos</a></li>
+                <li><a href="#contato">Contato</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <p>Engenharia de Software</p>
+            <h1>AUTOMATIZE SUA VIDA E <br> ECONOMIZE TEMPO TODOS OS DIAS</h1>
+        </div>
+    </section>
+
+    <!-- SOBRE NÓS -->
+    <section id="sobre" class="about-section">
+        <div class="container about-grid">
+            <div class="about-text">
+                <h2>Nossa Jornada & Propósito</h2>
+                <p>A <strong>Siltech</strong> é o encontro entre o aprendizado e a prática. Somos uma equipe de <strong>estudantes de Engenharia de Software,</strong> usando a tecnologia para transformar tarefas chatas em processos automáticos.</p>
+                <p><strong>Papo reto:</strong> Estamos no início dos nossos estudos. Este site é o nosso portfólio real, e muitos dos nossos programas são protótipos em constante evolução. Eles podem não ser perfeitos ainda, mas são funcionais, seguros e feitos com muita dedicação.</p>
+                <p>Nosso objetivo é crescer junto com você. <em>"Não vendemos apenas código, entregamos o resultado dos nossos estudos para facilitar a sua vida."</em></p>
+                
+                <div class="values-mini">
+                    <div class="value-item">
+                        <i class="fas fa-graduation-cap"></i>
+                        <h4>Em Evolução</h4>
+                        <p>Softwares que melhoram com nossos estudos.</p>
+                    </div>
+                    <div class="value-item">
+                        <i class="fas fa-search-code"></i>
+                        <h4>Transparência</h4>
+                        <p>Protótipos reais para problemas reais.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="values-mini">
+                <div class="value-item"><i class="fas fa-shield-alt"></i><h4>Segurança Total</h4><p>Scripts testados e sem códigos maliciosos.</p></div>
+                <div class="value-item"><i class="fas fa-bolt"></i><h4>Simplicidade</h4><p>Interface direta ao ponto. Instale e use.</p></div>
+                <div class="value-item"><i class="fas fa-user-friends"></i><h4>Apoio Real</h4><p>Suporte humano direto via WhatsApp.</p></div>
+                <div class="value-item"><i class="fas fa-coins"></i><h4>Acessibilidade</h4><p>Preços justos para quem está começando.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="produtos" class="container section-title">
+        <h2>Nossas Soluções</h2>
+    </section>
+    <main class="container">
+        <div class="product-grid">
+            
+            <div class="card highlight">
+                <div class="badge">NOVIDADE</div>
+                <h3>Gerenciador de Estudos</h3>
+                <p>A ferramenta definitiva para organizar seu cronograma acadêmico e bater suas metas diárias.</p>
+                <div class="price-box">
+                    <span class="old-price">R$15</span>
+                    <span class="price"><small>R$</small>9,90</span>
+                </div>
+                <a href="gerenciador.html" class="btn">Quero Conhecer</a>
+            </div>
+
+            <div class="card maintenance">
+                <div class="badge-wait">EM FINALIZAÇÃO</div>
+                <h3>Organizador de Arquivos</h3>
+                <p>Organize automaticamente seus arquivos em pastas separadas por tipo e extensão.</p>
+                <div class="price-box">
+                    <span class="old-price">R$15</span>
+                    <span class="price"><small>R$</small>9,90</span>
+                </div>
+                <a href="produto1.html" class="btn">Saber Mais</a>
+            </div>
+
+            <div class="card maintenance">
+                <div class="badge-wait">EM BREVE</div>
+                <h3>Pacote SILTECH</h3>
+                <p>O combo definitivo com todos os programas de automação da nossa loja em um só instalador.</p>
+                <div class="price-box">
+                    <span class="old-price">R$40</span>
+                    <span class="price"><small>R$</small>29,90</span>
+                </div>
+                <a href="produto8.html" class="btn">Saber Mais</a>
+            </div>
+
+            <div class="card">
+                <h3>Sob Medida</h3>
+                <p>Precisa de algo único? Desenvolvemos uma solução personalizada para o seu negócio.</p>
+                <div class="price">Orçamento</div>
+                <a href="https://wa.me/5544988072611" target="_blank" class="btn">Chamar no Whats</a>
+            </div>
+            
+        </div>
+    </main>
+
+    <footer id="contato" class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-block left">
+                <h3>Suporte Direto</h3>
+                <span class="contact-name">Erick Felipy</span>
+                <p class="contact-info">+55 44 98807-2611</p>
+                <div style="margin-top: 15px;">
+                    <a href="https://wa.me/5544988072611" target="_blank" class="btn-round-sm"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-block center">
+                <i class="fab fa-instagram" style="font-size: 3rem; color: var(--primary); margin-bottom: 10px;"></i>
+                <h3>@loja_siltech</h3>
+                <a href="https://www.instagram.com/loja_siltech?igsh=Y3RuODU3cWUyOWs1" target="_blank" class="btn-follow">Seguir no Insta</a>
+            </div>
+
+            <div class="footer-block right">
+                <h3>Equipe de TI (7)</h3>
+                <div class="team-grid">
+                    <!-- Erick Exemplo -->
+                    <div class="member">
+                        <span>Erick</span>
+                        <div class="m-links">
+                            <a title="GitHub" href="https://github.com/silva-felipy"><i class="fab fa-github"></i></a>
+                            <a title="Instagram" href="https://www.instagram.com/silva.felipy_?igsh=MXB5NWJzZXNudGYybA=="><i class="fab fa-instagram"></i></a>
+                            <a title="Portfólio" href="#"><i class="fas fa-briefcase"></i></a>
+                        </div>
+                    </div>
+                    <!-- Repetir para os outros 6 membros -->
+                    <div class="member"><span>Membro 2</span><div class="m-links"><a href="#"><i class="fab fa-github"></i></a><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fas fa-briefcase"></i></a></div></div>
+                    <div class="member"><span>Membro 3</span><div class="m-links"><a href="#"><i class="fab fa-github"></i></a><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fas fa-briefcase"></i></a></div></div>
+                    <div class="member"><span>Membro 4</span><div class="m-links"><a href="#"><i class="fab fa-github"></i></a><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fas fa-briefcase"></i></a></div></div>
+                    <div class="member"><span>Membro 5</span><div class="m-links"><a href="#"><i class="fab fa-github"></i></a><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fas fa-briefcase"></i></a></div></div>
+                    <div class="member"><span>Membro 6</span><div class="m-links"><a href="#"><i class="fab fa-github"></i></a><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fas fa-briefcase"></i></a></div></div>
+                    <div class="member"><span>Membro 7</span><div class="m-links"><a href="#"><i class="fab fa-github"></i></a><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fas fa-briefcase"></i></a></div></div>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
